@@ -1,53 +1,48 @@
 "use client";
 
+import { useSuspenseQuery } from "@tanstack/react-query";
+
+import { useTRPC } from "@/trpc/client";
 import { TTSVoicesProvider } from "../contexts/tts-voices-context";
 import {
   TextToSpeechForm,
   defaultTTSValues,
+  type TTSFormValues,
 } from "../components/text-to-speech-form";
 import { TextInputPanel } from "../components/text-input-panel";
 import { SettingsPanel } from "../components/settings-panel";
-import type { VoiceCategory } from "@/features/voices/data/voice-categories";
+import { VoicePreviewPlaceholder } from "../components/voice-preview-placeholder";
 
-const SYSTEM_VOICES: { id: string; name: string; category: VoiceCategory }[] =
-  [
-    { id: "aria", name: "Aria", category: "CONVERSATIONAL" },
-    { id: "sarah", name: "Sarah", category: "CONVERSATIONAL" },
-    { id: "adam", name: "Adam", category: "NARRATIVE" },
-    { id: "emily", name: "Emily", category: "NARRATIVE" },
-    { id: "james", name: "James", category: "PODCAST" },
-    { id: "callum", name: "Callum", category: "VOICEOVER" },
-  ];
+export function TextToSpeechView({
+  initialValues,
+}: {
+  initialValues?: Partial<TTSFormValues>;
+}) {
+  const trpc = useTRPC();
+  const { data: voices } = useSuspenseQuery(trpc.voices.getAll.queryOptions());
 
-interface TextToSpeechViewProps {
-  initialValues?: { text?: string; voiceId?: string };
-}
+  const { custom: customVoices, system: systemVoices } = voices;
+  const allVoices = [...customVoices, ...systemVoices];
+  const fallbackVoiceId = allVoices[0]?.id ?? "";
 
-export function TextToSpeechView({ initialValues }: TextToSpeechViewProps) {
   const resolvedVoiceId =
-    initialValues?.voiceId &&
-    SYSTEM_VOICES.some((v) => v.id === initialValues.voiceId)
+    initialValues?.voiceId && allVoices.some((v) => v.id === initialValues.voiceId)
       ? initialValues.voiceId
-      : (SYSTEM_VOICES[0]?.id ?? "");
+      : fallbackVoiceId;
 
-  const defaultValues = {
+  const defaultValues: TTSFormValues = {
     ...defaultTTSValues,
-    text: initialValues?.text ?? "",
+    ...initialValues,
     voiceId: resolvedVoiceId,
   };
 
   return (
-    <TTSVoicesProvider
-      value={{
-        customVoices: [],
-        systemVoices: SYSTEM_VOICES,
-        allVoices: SYSTEM_VOICES,
-      }}
-    >
+    <TTSVoicesProvider value={{ customVoices, systemVoices, allVoices }}>
       <TextToSpeechForm defaultValues={defaultValues}>
-        <div className="flex flex-1 min-h-0 overflow-hidden">
-          <div className="flex flex-1 min-h-0 flex-col border-r">
+        <div className="flex min-h-0 flex-1 overflow-hidden">
+          <div className="flex min-h-0 flex-1 flex-col">
             <TextInputPanel />
+            <VoicePreviewPlaceholder />
           </div>
           <SettingsPanel />
         </div>
