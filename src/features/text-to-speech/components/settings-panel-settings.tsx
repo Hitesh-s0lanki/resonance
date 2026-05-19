@@ -19,9 +19,9 @@ export function SettingsPanelSettings() {
       </div>
 
       <div className="space-y-6 pt-4">
-        <Label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           Voice Adjustments
-        </Label>
+        </p>
 
         {sliders.map((slider) => (
           <div key={slider.id} className="space-y-2">

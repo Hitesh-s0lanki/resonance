@@ -39,15 +39,7 @@ export function TextToSpeechForm({
   const form = useAppForm({
     ...ttsFormOptions,
     defaultValues: defaultValues ?? defaultTTSValues,
-    onSubmit: async ({ value }) => {
-      if (!value.text.trim()) {
-        toast.error("Please enter some text");
-        return;
-      }
-      if (!value.voiceId) {
-        toast.error("Please select a voice");
-        return;
-      }
+    onSubmit: async () => {
       toast.info("Generation coming soon — wiring up Chatterbox backend.");
     },
   });

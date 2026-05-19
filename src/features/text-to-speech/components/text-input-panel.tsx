@@ -20,11 +20,11 @@ export function TextInputPanel() {
 
   const text = useStore(form.store, (s) => s.values.text);
   const isSubmitting = useStore(form.store, (s) => s.isSubmitting);
-  const isValid = useStore(form.store, (s) => s.isValid);
+
+  const canSubmit = text.trim().length > 0 && !isSubmitting;
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      {/* Text input area */}
       <div className="relative min-h-0 flex-1">
         <form.Field name="text">
           {(field) => (
@@ -38,13 +38,10 @@ export function TextInputPanel() {
             />
           )}
         </form.Field>
-        {/* Bottom fade overlay */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-linear-to-t from-background to-transparent" />
       </div>
 
-      {/* Action bar */}
       <div className="shrink-0 p-4 lg:p-6">
-        {/* Mobile layout */}
         <div className="flex flex-col gap-3 lg:hidden">
           <div className="flex items-center gap-2">
             <SettingsDrawer>
@@ -54,13 +51,12 @@ export function TextInputPanel() {
           </div>
           <GenerateButton
             className="w-full"
-            disabled={isSubmitting}
+            disabled={!canSubmit}
             isSubmitting={isSubmitting}
             onSubmit={() => form.handleSubmit()}
           />
         </div>
 
-        {/* Desktop layout */}
         {text.length > 0 ? (
           <div className="hidden items-center justify-between lg:flex">
             <Badge variant="outline" className="gap-1.5 border-dashed">
@@ -81,7 +77,7 @@ export function TextInputPanel() {
               </p>
               <GenerateButton
                 size="sm"
-                disabled={isSubmitting || !isValid}
+                disabled={!canSubmit}
                 isSubmitting={isSubmitting}
                 onSubmit={() => form.handleSubmit()}
               />
