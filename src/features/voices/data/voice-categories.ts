@@ -1,16 +1,5 @@
-export type VoiceCategory =
-  | "AUDIOBOOK"
-  | "CONVERSATIONAL"
-  | "CUSTOMER_SERVICE"
-  | "GENERAL"
-  | "NARRATIVE"
-  | "CHARACTERS"
-  | "MEDITATION"
-  | "MOTIVATIONAL"
-  | "PODCAST"
-  | "ADVERTISING"
-  | "VOICEOVER"
-  | "CORPORATE";
+export type { VoiceCategory } from "@/generated/prisma/client";
+import type { VoiceCategory } from "@/generated/prisma/client";
 
 export const VOICE_CATEGORY_LABELS: Record<VoiceCategory, string> = {
   AUDIOBOOK: "Audiobook",

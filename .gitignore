@@ -47,3 +47,6 @@ src/generated/
 # docs
 /docs
 docs
+
+# system voice samples
+/scripts/system-voices/
