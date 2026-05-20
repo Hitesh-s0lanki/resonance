@@ -68,8 +68,8 @@
 
 /* ─────────────────────────────────────────
    Light mode
-   Primary:  electric blue  hsl(226 100% 53%)  #1057FF
-   Ring:     wave purple    hsl(268 90%  57%)  #8238F5
+   Primary:  deep electric blue  hsl(226 100% 40%)  #0040CC
+   Ring:     wave purple         hsl(268 90%  57%)  #8238F5
 ───────────────────────────────────────── */
 :root {
   --radius: 0.5rem;
@@ -84,7 +84,7 @@
   --popover-foreground:   hsl(222 47% 8%);
 
   /* Electric blue — logo bubbleGradient stop 2 */
-  --primary:              hsl(226 100% 53%);  /* #1057FF */
+  --primary:              hsl(226 100% 40%);  /* #0040CC */
   --primary-foreground:   hsl(0 0% 100%);
 
   --secondary:            hsl(214 32% 95%);
@@ -106,7 +106,7 @@
 
   /* Chart — full logo spectrum */
   --chart-1:              hsl(226 93% 32%);   /* #061B9F deep navy-blue   */
-  --chart-2:              hsl(226 100% 53%);  /* #1057FF electric blue    */
+  --chart-2:              hsl(226 100% 40%);  /* #0040CC dark electric blue */
   --chart-3:              hsl(195 93% 48%);   /* #08BCEB cyan             */
   --chart-4:              hsl(268 90% 57%);   /* #8238F5 wave purple      */
   --chart-5:              hsl(284 91% 56%);   /* #BA2DF4 violet           */
@@ -115,7 +115,7 @@
   /* Sidebar */
   --sidebar:              hsl(0 0% 98.5%);
   --sidebar-foreground:   hsl(0 0% 14.5%);
-  --sidebar-primary:      hsl(226 100% 53%);
+  --sidebar-primary:      hsl(226 100% 40%);
   --sidebar-primary-foreground: hsl(0 0% 100%);
   --sidebar-accent:       hsl(0 0% 97%);
   --sidebar-accent-foreground: hsl(222 47% 8%);
