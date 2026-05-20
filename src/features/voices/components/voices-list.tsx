@@ -1,5 +1,5 @@
-import { AudioLines, Mic, Volume2 } from "lucide-react";
-
+import { Mic, AudioLines, Volume2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { VoiceCard } from "./voice-card";
 import type { VoiceItem } from "./voice-card";
 
@@ -11,35 +11,43 @@ interface VoicesListProps {
 export function VoicesList({ title, voices }: VoicesListProps) {
   if (!voices.length) {
     return (
-      <div className="space-y-4">
-        <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
-        <div className="flex flex-col items-center justify-center gap-3 py-12">
-          <div className="relative flex h-14 w-32 items-center justify-center">
-            <div className="absolute left-0 -rotate-30 rounded-full bg-muted p-4">
-              <Volume2 className="size-5 text-muted-foreground" />
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+          <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">0</Badge>
+        </div>
+        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-muted/30 py-10">
+          <div className="relative flex h-12 w-28 items-center justify-center">
+            <div className="absolute left-0 -rotate-12 rounded-full bg-muted p-3">
+              <Volume2 className="size-4 text-muted-foreground" />
             </div>
-            <div className="relative z-10 rounded-full bg-foreground p-4">
-              <Mic className="size-5 text-background" />
+            <div className="relative z-10 rounded-full bg-foreground p-3">
+              <Mic className="size-4 text-background" />
             </div>
-            <div className="absolute right-0 rotate-30 rounded-full bg-muted p-4">
-              <AudioLines className="size-5 text-muted-foreground" />
+            <div className="absolute right-0 rotate-12 rounded-full bg-muted p-3">
+              <AudioLines className="size-4 text-muted-foreground" />
             </div>
           </div>
-          <p className="text-lg font-semibold tracking-tight text-foreground">
-            No voices found
-          </p>
-          <p className="max-w-md text-center text-sm text-muted-foreground">
-            {title} will appear here
-          </p>
+          <div className="text-center">
+            <p className="text-sm font-semibold text-foreground">No voices yet</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {title} will appear here once added
+            </p>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+        <Badge variant="secondary" className="h-4 px-1.5 text-[10px] tabular-nums">
+          {voices.length}
+        </Badge>
+      </div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {voices.map((voice) => (
           <VoiceCard key={voice.id} voice={voice} />
         ))}
