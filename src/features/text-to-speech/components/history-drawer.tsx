@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { History } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,9 @@ export function HistoryDrawer() {
           <DrawerTitle>History</DrawerTitle>
         </DrawerHeader>
         <div className="overflow-y-auto">
-          <SettingsPanelHistory />
+          <Suspense>
+            <SettingsPanelHistory />
+          </Suspense>
         </div>
       </DrawerContent>
     </Drawer>
