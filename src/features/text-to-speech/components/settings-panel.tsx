@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { History, Settings } from "lucide-react";
 
 import {
@@ -39,7 +40,9 @@ export function SettingsPanel() {
           value="history"
           className="mt-0 flex min-h-0 flex-1 flex-col overflow-y-auto"
         >
-          <SettingsPanelHistory />
+          <Suspense>
+            <SettingsPanelHistory />
+          </Suspense>
         </TabsContent>
       </Tabs>
     </div>

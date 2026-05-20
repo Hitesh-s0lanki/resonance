@@ -20,8 +20,7 @@ export function TextInputPanel() {
 
   const text = useStore(form.store, (s) => s.values.text);
   const isSubmitting = useStore(form.store, (s) => s.isSubmitting);
-
-  const canSubmit = text.trim().length > 0 && !isSubmitting;
+  const isValid = useStore(form.store, (s) => s.isValid);
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
@@ -51,7 +50,7 @@ export function TextInputPanel() {
           </div>
           <GenerateButton
             className="w-full"
-            disabled={!canSubmit}
+            disabled={isSubmitting || !isValid}
             isSubmitting={isSubmitting}
             onSubmit={() => form.handleSubmit()}
           />
@@ -77,7 +76,7 @@ export function TextInputPanel() {
               </p>
               <GenerateButton
                 size="sm"
-                disabled={!canSubmit}
+                disabled={isSubmitting || !isValid}
                 isSubmitting={isSubmitting}
                 onSubmit={() => form.handleSubmit()}
               />
