@@ -285,6 +285,21 @@
 .animate-glow          { animation: glow-pulse 3s ease-in-out infinite; }
 .animate-border-glow   { animation: border-glow-breathe 2.5s ease-in-out infinite; }
 
+/* Respect user's motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .animate-wave-bar,
+  .animate-gradient-text,
+  .animate-float,
+  .animate-glow,
+  .animate-border-glow {
+    animation: none;
+  }
+  /* Stop inline animation styles (auth brand panel, preview placeholder) */
+  [style*="animation"] {
+    animation: none !important;
+  }
+}
+
 /* ─────────────────────────────────────────
    Brand gradient utilities
    Mirrors the logo's bubbleGradient

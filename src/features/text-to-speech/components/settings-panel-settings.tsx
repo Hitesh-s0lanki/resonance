@@ -10,7 +10,6 @@ import { VoiceSelector } from "./voice-selector";
 export function SettingsPanelSettings() {
   const form = useTypedAppFormContext(ttsFormOptions);
   const isSubmitting = useStore(form.store, (s) => s.isSubmitting);
-  const values = useStore(form.store, (s) => s.values);
 
   return (
     <div className="p-4 space-y-5">
