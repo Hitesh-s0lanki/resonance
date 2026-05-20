@@ -1,0 +1,27 @@
+[project]
+name = "resonance"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "modal>=1.4.3",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+# Installed inside the Modal GPU container (Python 3.10), not locally
+container = [
+    "chatterbox-tts==0.1.6",
+    "fastapi[standard]==0.124.4",
+    "peft==0.18.0",
+]
+
+[tool.pyright]
+# Container-only imports live inside `with image.imports():` and are never
+# resolvable in the local environment. Modal's decorator magic also produces
+# false-positive call errors — exclude the file from strict checking.
+reportMissingImports = "none"
+reportMissingModuleSource = "none"
+reportCallIssue = "none"
+reportAttributeAccessIssue = "none"

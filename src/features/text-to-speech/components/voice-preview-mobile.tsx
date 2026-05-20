@@ -22,6 +22,9 @@ export function VoicePreviewMobile({
   text: string;
 }) {
   const isMobile = useIsMobile();
+  const selectedVoiceName = voice?.name ?? null;
+  const selectedVoiceSeed = voice?.id ?? null;
+
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -56,7 +59,11 @@ export function VoicePreviewMobile({
   const togglePlayPause = () => {
     const audio = audioRef.current;
     if (!audio) return;
-    isPlaying ? audio.pause() : audio.play();
+    if (isPlaying) {
+      audio.pause();
+    } else {
+      audio.play();
+    }
   };
 
   const handleDownload = () => {
@@ -79,22 +86,23 @@ export function VoicePreviewMobile({
   if (!audioUrl) return null;
 
   return (
-    <div className="border-t p-4 lg:hidden">
+    <div className="border-t lg:hidden p-4">
       <audio ref={audioRef} src={audioUrl} />
       <div className="grid grid-cols-[1fr_auto] items-center gap-4">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">{text}</p>
-          {voice && (
+          {selectedVoiceName && (
             <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
               <VoiceAvatar
-                seed={voice.id ?? voice.name}
-                name={voice.name}
+                seed={selectedVoiceSeed ?? selectedVoiceName}
+                name={selectedVoiceName}
                 className="shrink-0"
               />
-              <span className="truncate">{voice.name}</span>
+              <span className="truncate">{selectedVoiceName}</span>
             </div>
           )}
         </div>
+
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" onClick={handleDownload}>
             <Download className="size-4" />

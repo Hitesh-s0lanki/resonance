@@ -1,20 +1,24 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
-import { Pause, Play, Download, SkipBack, SkipForward } from "lucide-react";
-
+import { useState } from "react";
+import { Pause, Play, Download, Redo, Undo } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { VoiceAvatar } from "@/components/voice-avatar/voice-avatar";
+import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 
-type VoicePreviewVoice = {
+import { useWaveSurfer } from "../hooks/use-wavesurfer";
+
+type VoicePreviewPanelVoice = {
   id?: string;
   name: string;
 };
 
-function formatTime(seconds: number) {
+function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = Math.floor(seconds % 60);
-  return `${m}:${s.toString().padStart(2, "0")}`;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
 export function VoicePreviewPanel({
@@ -23,55 +27,32 @@ export function VoicePreviewPanel({
   text,
 }: {
   audioUrl: string;
-  voice: VoicePreviewVoice | null;
+  voice: VoicePreviewPanelVoice | null;
   text: string;
 }) {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const selectedVoiceName = voice?.name ?? null;
+  const selectedVoiceSeed = voice?.id ?? null;
 
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    const onPlay = () => setIsPlaying(true);
-    const onPause = () => setIsPlaying(false);
-    const onEnded = () => setIsPlaying(false);
-    const onTimeUpdate = () => setCurrentTime(audio.currentTime);
-    const onLoadedMetadata = () => setDuration(audio.duration);
-
-    audio.addEventListener("play", onPlay);
-    audio.addEventListener("pause", onPause);
-    audio.addEventListener("ended", onEnded);
-    audio.addEventListener("timeupdate", onTimeUpdate);
-    audio.addEventListener("loadedmetadata", onLoadedMetadata);
-
-    audio.pause();
-    audio.currentTime = 0;
-
-    return () => {
-      audio.removeEventListener("play", onPlay);
-      audio.removeEventListener("pause", onPause);
-      audio.removeEventListener("ended", onEnded);
-      audio.removeEventListener("timeupdate", onTimeUpdate);
-      audio.removeEventListener("loadedmetadata", onLoadedMetadata);
-    };
-  }, [audioUrl]);
-
-  const togglePlayPause = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    isPlaying ? audio.pause() : audio.play();
-  };
-
-  const seek = (delta: number) => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.currentTime = Math.max(0, Math.min(duration, audio.currentTime + delta));
-  };
+  const {
+    containerRef,
+    isPlaying,
+    isReady,
+    currentTime,
+    duration,
+    togglePlayPause,
+    seekBackward,
+    seekForward,
+  } = useWaveSurfer({
+    url: audioUrl,
+    autoplay: true,
+    onError: () => setLoadError(true),
+  });
 
   const handleDownload = () => {
+    setIsDownloading(true);
+
     const safeName =
       text
         .slice(0, 50)
@@ -86,54 +67,118 @@ export function VoicePreviewPanel({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+
+    setTimeout(() => setIsDownloading(false), 1000);
   };
 
-  if (!audioUrl) return null;
-
   return (
-    <div className="hidden border-t lg:block">
-      <audio ref={audioRef} src={audioUrl} />
-      <div className="grid grid-cols-[1fr_auto_auto] items-center gap-4 p-4 lg:p-6">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{text}</p>
-          {voice && (
-            <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-              <VoiceAvatar
-                seed={voice.id ?? voice.name}
-                name={voice.name}
-                className="shrink-0"
-              />
-              <span className="truncate">{voice.name}</span>
-            </div>
+    <div className="h-full gap-8 flex-col border-t hidden flex-1 lg:flex">
+      <div className="p-6 pb-0">
+        <h3 className="font-semibold text-foreground">Voice preview</h3>
+      </div>
+
+      <div className="relative flex flex-1 items-center justify-center">
+        {!isReady && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center">
+            <Badge
+              variant="outline"
+              className="gap-2 bg-background/90 px-3 py-1.5 text-sm text-muted-foreground shadow-sm"
+            >
+              {loadError ? (
+                <span>Failed to load audio</span>
+              ) : (
+                <>
+                  <Spinner className="size-4" />
+                  <span>Loading audio...</span>
+                </>
+              )}
+            </Badge>
+          </div>
+        )}
+        <div
+          ref={containerRef}
+          className={cn(
+            "w-full cursor-pointer transition-opacity duration-200",
+            !isReady && "opacity-0",
           )}
-        </div>
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" onClick={() => seek(-10)}>
-            <SkipBack className="size-4" />
-          </Button>
-          <Button
-            variant="default"
-            size="icon"
-            className="rounded-full"
-            onClick={togglePlayPause}
-          >
-            {isPlaying ? (
-              <Pause className="fill-background" />
-            ) : (
-              <Play className="fill-background" />
-            )}
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => seek(10)}>
-            <SkipForward className="size-4" />
-          </Button>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="tabular-nums text-xs text-muted-foreground">
-            {formatTime(currentTime)} / {formatTime(duration)}
+        />
+      </div>
+
+      <div className="flex items-center justify-center">
+        <p className="text-3xl font-semibold tabular-nums tracking-tight text-foreground">
+          {formatTime(currentTime)}&nbsp;
+          <span className="text-muted-foreground">
+            /&nbsp;{formatTime(duration)}
           </span>
-          <Button variant="ghost" size="icon" onClick={handleDownload}>
-            <Download className="size-4" />
-          </Button>
+        </p>
+      </div>
+
+      <div className="flex flex-col items-center p-6">
+        <div className="grid w-full grid-cols-3">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <p className="truncate text-sm font-medium text-foreground">
+              {text}
+            </p>
+            {selectedVoiceName && (
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <VoiceAvatar
+                  seed={selectedVoiceSeed ?? selectedVoiceName}
+                  name={selectedVoiceName}
+                  className="shrink-0"
+                />
+                <span className="truncate">{selectedVoiceName}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center justify-center gap-3">
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              className="flex-col"
+              onClick={() => seekBackward(10)}
+              disabled={!isReady}
+            >
+              <Undo className="size-4 -mb-1" />
+              <span className="text-[10px] font-medium">10</span>
+            </Button>
+
+            <Button
+              variant="default"
+              size="icon-lg"
+              className="rounded-full"
+              onClick={togglePlayPause}
+            >
+              {isPlaying ? (
+                <Pause className="fill-background" />
+              ) : (
+                <Play className="fill-background" />
+              )}
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              className="flex-col"
+              onClick={() => seekForward(10)}
+              disabled={!isReady}
+            >
+              <Redo className="size-4 -mb-1" />
+              <span className="text-[10px] font-medium">10</span>
+            </Button>
+          </div>
+
+          <div className="flex justify-end">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleDownload}
+              disabled={isDownloading}
+            >
+              <Download className="size-4" />
+              Download
+            </Button>
+          </div>
         </div>
       </div>
     </div>
