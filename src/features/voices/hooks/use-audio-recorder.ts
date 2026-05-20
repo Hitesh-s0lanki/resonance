@@ -43,6 +43,12 @@ export function useAudioRecorder() {
     destroyWaveSurfer();
   }, [destroyWaveSurfer]);
 
+  // Stop mic + timers if the component unmounts while recording
+  useEffect(() => {
+    return () => cleanup();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (!isRecording || !containerRef.current || !streamRef.current) return;
 

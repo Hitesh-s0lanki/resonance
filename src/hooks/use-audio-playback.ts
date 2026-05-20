@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export function useAudioPlayback(src: string | File | null) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const blobUrlRef = useRef<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -14,6 +15,10 @@ export function useAudioPlayback(src: string | File | null) {
         audioRef.current.removeAttribute("src");
         audioRef.current = null;
       }
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+        blobUrlRef.current = null;
+      }
     };
   }, [src]);
 
@@ -21,7 +26,13 @@ export function useAudioPlayback(src: string | File | null) {
     if (!src) return;
 
     if (!audioRef.current) {
-      const url = src instanceof File ? URL.createObjectURL(src) : src;
+      let url: string;
+      if (src instanceof File) {
+        url = URL.createObjectURL(src);
+        blobUrlRef.current = url;
+      } else {
+        url = src;
+      }
       audioRef.current = new Audio(url);
       audioRef.current.addEventListener("ended", () => setIsPlaying(false));
       audioRef.current.addEventListener(
@@ -38,6 +49,8 @@ export function useAudioPlayback(src: string | File | null) {
       setIsLoading(true);
       audioRef.current.play().then(() => {
         setIsPlaying(true);
+        setIsLoading(false);
+      }).catch(() => {
         setIsLoading(false);
       });
     }
