@@ -50,7 +50,7 @@ function NavSection({ label, items, pathname }: NavSectionProps) {
   return (
     <SidebarGroup>
       {label && (
-        <SidebarGroupLabel className="text-[13px] uppercase text-muted-foreground">
+        <SidebarGroupLabel className="text-[13px] uppercase text-sidebar-foreground/50">
           {label}
         </SidebarGroupLabel>
       )}
@@ -69,7 +69,7 @@ function NavSection({ label, items, pathname }: NavSectionProps) {
                 }
                 onClick={item.onClick}
                 tooltip={item.title}
-                className="h-9 px-3 py-2 text-[13px] tracking-tight font-medium border border-transparent data-[active=true]:border-border data-[active=true]:shadow-[0px_1px_1px_0px_rgba(44,54,53,0.03),inset_0px_0px_0px_2px_white]"
+                className="h-9 px-3 py-2 text-[13px] tracking-tight font-medium border border-transparent data-[active=true]:border-sidebar-border data-[active=true]:shadow-[0px_1px_2px_0px_rgba(0,0,0,0.3),inset_0px_0px_0px_1px_rgba(255,255,255,0.06)]"
               >
                 {item.url ? (
                   <Link href={item.url}>
@@ -141,16 +141,18 @@ export function DashboardSidebar() {
       <Sidebar collapsible="icon">
         <SidebarHeader className="flex flex-col gap-4 pt-4">
           <div className="flex items-center gap-2 pl-1 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:pl-0">
-            <Image
-              src="/logo.svg"
-              alt="Resonance"
-              width={32}
-              height={32}
-              className="rounded-sm"
-            />
-            <span className="group-data-[collapsible=icon]:hidden font-semibold text-lg tracking-tighter text-foreground">
-              Resonance
-            </span>
+            <Link href="/app" className="flex items-center gap-2 shrink-0">
+              <Image
+                src="/logo.svg"
+                alt="Resonance"
+                width={32}
+                height={32}
+                className="rounded-sm"
+              />
+              <span className="group-data-[collapsible=icon]:hidden font-semibold text-lg tracking-tighter text-sidebar-foreground">
+                Resonance
+              </span>
+            </Link>
             <SidebarTrigger className="ml-auto lg:hidden" />
           </div>
           <SidebarMenu>
@@ -158,28 +160,28 @@ export function DashboardSidebar() {
               <OrganizationSwitcher
                 hidePersonal
                 fallback={
-                  <Skeleton className="h-8.5 w-full group-data-[collapsible=icon]:size-8 rounded-md border bg-white" />
+                  <Skeleton className="h-8.5 w-full group-data-[collapsible=icon]:size-8 rounded-md border border-sidebar-border bg-sidebar-accent" />
                 }
                 appearance={{
                   elements: {
                     rootBox:
                       "w-full! group-data-[collapsible=icon]:w-auto! group-data-[collapsible=icon]:flex! group-data-[collapsible=icon]:justify-center!",
                     organizationSwitcherTrigger:
-                      "w-full! justify-between! bg-white! border! border-border! rounded-md! pl-1! pr-2! py-1! gap-3! group-data-[collapsible=icon]:w-auto! group-data-[collapsible=icon]:p-1! shadow-[0px_1px_1.5px_0px_rgba(44,54,53,0.03)]!",
+                      "w-full! justify-between! bg-sidebar-accent! border! border-sidebar-border! rounded-md! pl-1! pr-2! py-1! gap-3! group-data-[collapsible=icon]:w-auto! group-data-[collapsible=icon]:p-1! shadow-none! hover:bg-sidebar-accent/80!",
                     organizationPreview: "gap-2!",
                     organizationPreviewAvatarBox: "size-6! rounded-sm!",
                     organizationPreviewTextContainer:
-                      "text-xs! tracking-tight! font-medium! text-foreground! group-data-[collapsible=icon]:hidden!",
+                      "text-xs! tracking-tight! font-medium! text-sidebar-foreground! group-data-[collapsible=icon]:hidden!",
                     organizationPreviewMainIdentifier: "text-[13px]!",
                     organizationSwitcherTriggerIcon:
-                      "size-4! text-sidebar-foreground! group-data-[collapsible=icon]:hidden!",
+                      "size-4! text-sidebar-foreground/60! group-data-[collapsible=icon]:hidden!",
                   },
                 }}
               />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
-        <div className="border-b border-dashed border-border" />
+        <div className="border-b border-dashed border-sidebar-border" />
         <SidebarContent>
           <NavSection items={mainMenuItems} pathname={pathname} />
           <NavSection
@@ -188,7 +190,7 @@ export function DashboardSidebar() {
             pathname={pathname}
           />
         </SidebarContent>
-        <div className="border-b border-dashed border-border" />
+        <div className="border-b border-dashed border-sidebar-border" />
         <SidebarFooter className="gap-3 py-3">
           <UsageContainer />
           <SidebarMenu>
@@ -196,17 +198,17 @@ export function DashboardSidebar() {
               <UserButton
                 showName
                 fallback={
-                  <Skeleton className="h-8.5 w-full group-data-[collapsible=icon]:size-8 rounded-md border border-border bg-white" />
+                  <Skeleton className="h-8.5 w-full group-data-[collapsible=icon]:size-8 rounded-md border border-sidebar-border bg-sidebar-accent" />
                 }
                 appearance={{
                   elements: {
                     rootBox:
                       "w-full! group-data-[collapsible=icon]:w-auto! group-data-[collapsible=icon]:flex! group-data-[collapsible=icon]:justify-center!",
                     userButtonTrigger:
-                      "w-full! justify-between! bg-white! border! border-border! rounded-md! pl-1! pr-2! py-1! shadow-[0px_1px_1.5px_0px_rgba(44,54,53,0.03)]! group-data-[collapsible=icon]:w-auto! group-data-[collapsible=icon]:p-1! group-data-[collapsible=icon]:after:hidden! [--border:color-mix(in_srgb,transparent,var(--clerk-color-neutral,#000000)_15%)]!",
+                      "w-full! justify-between! bg-sidebar-accent! border! border-sidebar-border! rounded-md! pl-1! pr-2! py-1! shadow-none! hover:bg-sidebar-accent/80! group-data-[collapsible=icon]:w-auto! group-data-[collapsible=icon]:p-1! group-data-[collapsible=icon]:after:hidden!",
                     userButtonBox: "flex-row-reverse! gap-2!",
                     userButtonOuterIdentifier:
-                      "text-[13px]! tracking-tight! font-medium! text-foreground! pl-0! group-data-[collapsible=icon]:hidden!",
+                      "text-[13px]! tracking-tight! font-medium! text-sidebar-foreground! pl-0! group-data-[collapsible=icon]:hidden!",
                     userButtonAvatarBox: "size-6!",
                   },
                 }}
