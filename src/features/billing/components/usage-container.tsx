@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useCheckout } from "@/features/billing/hooks/use-checkout";
 import { useTRPC } from "@/trpc/client";
@@ -97,7 +98,16 @@ function UsageCard({ estimatedCostCents }: { estimatedCostCents: number }) {
 
 export function UsageContainer() {
   const trpc = useTRPC();
-  const { data } = useQuery(trpc.billing.getStatus.queryOptions());
+  const { data, isLoading } = useQuery(trpc.billing.getStatus.queryOptions());
+
+  if (isLoading) {
+    return (
+      <div className="group-data-[collapsible=icon]:hidden bg-background border border-border rounded-lg p-3 space-y-3">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-8 w-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="group-data-[collapsible=icon]:hidden bg-background border border-border rounded-lg p-3">
