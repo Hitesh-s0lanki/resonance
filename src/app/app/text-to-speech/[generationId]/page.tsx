@@ -1,17 +1,19 @@
-import type { Metadata } from "next";
+import { TextToSpeechDetailView } from "@/features/text-to-speech/views/text-to-speech-detail-view";
+import { trpc, HydrateClient, prefetch } from "@/trpc/server";
 
-export const metadata: Metadata = { title: "Generation" };
-
-export default async function GenerationPage({
+export default async function TextToSpeechDetailPage({
   params,
 }: {
   params: Promise<{ generationId: string }>;
 }) {
   const { generationId } = await params;
 
+  prefetch(trpc.generations.getById.queryOptions({ id: generationId }));
+  prefetch(trpc.voices.getAll.queryOptions());
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center text-muted-foreground">
-      Generation: {generationId}
-    </div>
+    <HydrateClient>
+      <TextToSpeechDetailView generationId={generationId} />
+    </HydrateClient>
   );
 }
