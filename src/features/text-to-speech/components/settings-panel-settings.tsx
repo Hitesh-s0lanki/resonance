@@ -1,7 +1,6 @@
 "use client";
 
 import { useStore } from "@tanstack/react-form";
-import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { useTypedAppFormContext } from "@/hooks/use-app-form";
 import { sliders } from "@/features/text-to-speech/data/sliders";
@@ -13,21 +12,34 @@ export function SettingsPanelSettings() {
   const isSubmitting = useStore(form.store, (s) => s.isSubmitting);
 
   return (
-    <div className="space-y-0 p-4">
-      <div className="border-b border-dashed pb-4">
+    <div className="p-4 space-y-5">
+      {/* Voice picker */}
+      <div className="pb-4 border-b border-dashed">
         <VoiceSelector />
       </div>
 
-      <div className="space-y-6 pt-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          Voice Adjustments
+      {/* Sliders */}
+      <div className="space-y-1">
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+          Voice adjustments
         </p>
+      </div>
 
+      <div className="space-y-5">
         {sliders.map((slider) => (
-          <div key={slider.id} className="space-y-2">
-            <Label className="text-sm font-medium">{slider.label}</Label>
-            <form.Field name={slider.id}>
-              {(field) => (
+          <form.Field key={slider.id} name={slider.id}>
+            {(field) => (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-foreground">
+                    {slider.label}
+                  </span>
+                  <span className="tabular-nums text-xs font-semibold text-primary/80">
+                    {(field.state.value as number).toFixed(
+                      slider.step < 1 ? 2 : 0,
+                    )}
+                  </span>
+                </div>
                 <Slider
                   min={slider.min}
                   max={slider.max}
@@ -35,15 +47,15 @@ export function SettingsPanelSettings() {
                   value={[field.state.value as number]}
                   onValueChange={([val]) => field.handleChange(val)}
                   disabled={isSubmitting}
-                  className="[&_[data-slot=slider-thumb]]:size-4 [&_[data-slot=slider-track]]:h-1.5"
+                  className="[&_[data-slot=slider-thumb]]:size-3.5 [&_[data-slot=slider-track]]:h-1"
                 />
-              )}
-            </form.Field>
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>{slider.leftLabel}</span>
-              <span>{slider.rightLabel}</span>
-            </div>
-          </div>
+                <div className="flex items-center justify-between text-[10px] text-muted-foreground/60">
+                  <span>{slider.leftLabel}</span>
+                  <span>{slider.rightLabel}</span>
+                </div>
+              </div>
+            )}
+          </form.Field>
         ))}
       </div>
     </div>

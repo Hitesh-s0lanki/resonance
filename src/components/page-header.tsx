@@ -25,13 +25,13 @@ export function PageHeader({
       </div>
       <div className="flex items-center gap-3">
         <Button variant="outline" size="sm" asChild>
-          <Link href="mailto:support@resonance.app">
+          <Link href="mailto:hiteshsolanki4623@gmail.com">
             <ThumbsUp />
             <span className="hidden lg:block">Feedback</span>
           </Link>
         </Button>
         <Button variant="outline" size="sm" asChild>
-          <Link href="mailto:support@resonance.app">
+          <Link href="mailto:hiteshsolanki4623@gmail.com">
             <Headphones />
             <span className="hidden lg:block">Need help?</span>
           </Link>

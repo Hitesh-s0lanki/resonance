@@ -22,16 +22,16 @@ function UpgradeCard() {
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <p className="text-sm font-semibold tracking-tight text-foreground">
+        <p className="text-sm font-semibold tracking-tight text-sidebar-foreground">
           Pay as you go
         </p>
-        <p className="text-xs text-muted-foreground mt-1">
+        <p className="text-xs text-sidebar-foreground/60 mt-1">
           Generate speech starting at $0.30 per 1,000 characters
         </p>
       </div>
       <Button
-        variant="outline"
-        className="w-full text-xs"
+        className="w-full text-xs text-white border-0 hover:opacity-90 transition-opacity"
+        style={{ background: "linear-gradient(91deg, #1057FF 0%, #8238F5 50%, #BA2DF4 100%)" }}
         size="sm"
         disabled={isCheckoutPending}
         onClick={checkout}
@@ -66,19 +66,18 @@ function UsageCard({ estimatedCostCents }: { estimatedCostCents: number }) {
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <p className="text-sm font-semibold tracking-tight text-foreground">
+        <p className="text-sm font-semibold tracking-tight text-sidebar-foreground">
           Current usage
         </p>
-        <p className="text-xl font-bold tracking-tight text-foreground mt-1">
+        <p className="text-xl font-bold tracking-tight text-sidebar-foreground mt-1">
           {formatCurrency(estimatedCostCents)}
         </p>
-        <p className="text-xs text-muted-foreground mt-0.5">
+        <p className="text-xs text-sidebar-foreground/60 mt-0.5">
           Estimated this period
         </p>
       </div>
       <Button
-        variant="outline"
-        className="w-full text-xs"
+        className="w-full text-xs text-sidebar-foreground border-sidebar-border bg-transparent hover:bg-sidebar-accent/80 transition-colors"
         size="sm"
         disabled={portalMutation.isPending}
         onClick={openPortal}
@@ -102,15 +101,15 @@ export function UsageContainer() {
 
   if (isLoading) {
     return (
-      <div className="group-data-[collapsible=icon]:hidden bg-background border border-border rounded-lg p-3 space-y-3">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-8 w-full" />
+      <div className="group-data-[collapsible=icon]:hidden bg-sidebar-accent border border-sidebar-border rounded-lg p-3 space-y-3">
+        <Skeleton className="h-4 w-24 bg-sidebar-border" />
+        <Skeleton className="h-8 w-full bg-sidebar-border" />
       </div>
     );
   }
 
   return (
-    <div className="group-data-[collapsible=icon]:hidden bg-background border border-border rounded-lg p-3">
+    <div className="group-data-[collapsible=icon]:hidden bg-sidebar-accent border border-sidebar-border rounded-lg p-3">
       {data?.hasActiveSubscription ? (
         <UsageCard estimatedCostCents={data.estimatedCostCents} />
       ) : (

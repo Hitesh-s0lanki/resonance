@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import type { QuickAction } from "@/features/dashboard/data/quick-actions";
 import { cn } from "@/lib/utils";
 
@@ -14,32 +13,41 @@ export function QuickActionCard({
   href,
 }: QuickActionCardProps) {
   return (
-    <div className="flex gap-4 rounded-xl border bg-card p-3">
+    <Link
+      href={href}
+      className="group relative flex flex-col gap-3 overflow-hidden rounded-xl border border-border bg-card p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-lg hover:shadow-primary/5 cursor-pointer"
+    >
+      {/* Gradient top accent */}
       <div
         className={cn(
-          "relative h-31 w-41 shrink-0 overflow-hidden rounded-xl bg-linear-to-br",
+          "absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r opacity-80 group-hover:opacity-100 transition-opacity",
           gradient,
         )}
-      >
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="size-12 rounded-full bg-white/30" />
-        </div>
-        <div className="absolute inset-2 rounded-lg ring-2 ring-inset ring-white/20" />
+      />
+
+      {/* Icon blob */}
+      <div
+        className={cn(
+          "h-8 w-8 rounded-lg bg-gradient-to-br shadow-sm",
+          gradient,
+        )}
+      />
+
+      {/* Text */}
+      <div className="space-y-1">
+        <h3 className="text-sm font-semibold text-foreground leading-tight">
+          {title}
+        </h3>
+        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+          {description}
+        </p>
       </div>
-      <div className="flex flex-col justify-between py-1">
-        <div className="space-y-1">
-          <h3 className="text-sm font-medium">{title}</h3>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {description}
-          </p>
-        </div>
-        <Button variant="outline" size="xs" className="w-fit" asChild>
-          <Link href={href}>
-            Try now
-            <ArrowRight className="size-3" />
-          </Link>
-        </Button>
+
+      {/* Arrow */}
+      <div className="flex items-center gap-1 text-xs font-medium text-primary mt-auto">
+        Try it
+        <ArrowUpRight className="size-3 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </div>
-    </div>
+    </Link>
   );
 }
