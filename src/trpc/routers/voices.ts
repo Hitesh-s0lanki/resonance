@@ -6,9 +6,11 @@ import { deleteAudio } from "@/lib/r2";
 
 export const voicesRouter = createTRPCRouter({
   getAll: orgProcedure
-    .input(z.object({ query: z.string().optional() }))
+    .input(
+      z.object({ query: z.string().trim().optional() }).optional(),
+    )
     .query(async ({ ctx, input }) => {
-      const searchWhere = input.query
+      const searchWhere = input?.query
         ? {
             OR: [
               { name: { contains: input.query, mode: "insensitive" as const } },
@@ -24,12 +26,28 @@ export const voicesRouter = createTRPCRouter({
 
       const [custom, system] = await Promise.all([
         prisma.voice.findMany({
-          where: { ...searchWhere, orgId: ctx.orgId, variant: "CUSTOM" },
+          where: { variant: "CUSTOM", orgId: ctx.orgId, ...searchWhere },
           orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            category: true,
+            language: true,
+            variant: true,
+          },
         }),
         prisma.voice.findMany({
-          where: { ...searchWhere, variant: "SYSTEM" },
+          where: { variant: "SYSTEM", ...searchWhere },
           orderBy: { name: "asc" },
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            category: true,
+            language: true,
+            variant: true,
+          },
         }),
       ]);
 
@@ -39,22 +57,21 @@ export const voicesRouter = createTRPCRouter({
   delete: orgProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      const voice = await prisma.voice.findFirst({
-        where: { id: input.id, orgId: ctx.orgId, variant: "CUSTOM" },
+      const voice = await prisma.voice.findUnique({
+        where: { id: input.id, variant: "CUSTOM", orgId: ctx.orgId },
+        select: { id: true, r2ObjectKey: true },
       });
 
       if (!voice) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Voice not found" });
       }
 
-      await prisma.voice.delete({ where: { id: input.id } });
+      await prisma.voice.delete({ where: { id: voice.id } });
 
       if (voice.r2ObjectKey) {
-        try {
-          await deleteAudio(voice.r2ObjectKey);
-        } catch {
-          // best-effort cleanup; use background jobs in production
-        }
+        await deleteAudio(voice.r2ObjectKey).catch(() => {});
       }
+
+      return { success: true };
     }),
 });

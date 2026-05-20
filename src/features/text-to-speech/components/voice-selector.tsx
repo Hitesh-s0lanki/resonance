@@ -26,7 +26,13 @@ export function VoiceSelector() {
   const voiceId = useStore(form.store, (s) => s.values.voiceId);
   const isSubmitting = useStore(form.store, (s) => s.isSubmitting);
 
-  const currentVoice = voices.find((v) => v.id === voiceId) ?? voices[0];
+  const selectedVoice = voices.find((v) => v.id === voiceId);
+  const hasMissingSelectedVoice = Boolean(voiceId) && !selectedVoice;
+  const currentVoice = selectedVoice
+    ? selectedVoice
+    : hasMissingSelectedVoice
+      ? { id: voiceId, name: "Unavailable voice", category: null as null }
+      : voices[0];
 
   return (
     <Field>
@@ -51,6 +57,24 @@ export function VoiceSelector() {
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
+          {hasMissingSelectedVoice && currentVoice && (
+            <>
+              <SelectGroup>
+                <SelectLabel>Selected Voice</SelectLabel>
+                <SelectItem value={currentVoice.id}>
+                  <VoiceAvatar seed={currentVoice.id} name={currentVoice.name} />
+                  <span className="truncate text-sm font-medium">
+                    {currentVoice.name}
+                    {currentVoice.category &&
+                      ` - ${VOICE_CATEGORY_LABELS[currentVoice.category]}`}
+                  </span>
+                </SelectItem>
+              </SelectGroup>
+              {(customVoices.length > 0 || systemVoices.length > 0) && (
+                <SelectSeparator />
+              )}
+            </>
+          )}
           {customVoices.length > 0 && (
             <SelectGroup>
               <SelectLabel>Team Voices</SelectLabel>

@@ -1,13 +1,11 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { VoiceCategory } from "@/features/voices/data/voice-categories";
+import type { inferRouterOutputs } from "@trpc/server";
+import type { AppRouter } from "@/trpc/routers/_app";
 
-export type TTSVoiceItem = {
-  id: string;
-  name: string;
-  category: VoiceCategory;
-};
+export type TTSVoiceItem =
+  inferRouterOutputs<AppRouter>["voices"]["getAll"]["custom"][number];
 
 interface TTSVoicesContextValue {
   customVoices: TTSVoiceItem[];
