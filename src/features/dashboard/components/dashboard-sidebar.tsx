@@ -127,7 +127,7 @@ export function DashboardSidebar() {
     },
     {
       title: "Help and support",
-      url: "mailto:support@resonance.app",
+      url: "mailto:hiteshsolanki4623@gmail.com",
       icon: Headphones,
     },
   ];
