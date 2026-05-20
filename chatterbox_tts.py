@@ -1,6 +1,11 @@
 """Chatterbox TTS API - Text-to-speech with voice cloning on Modal."""
 
+import os
+
 import modal
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Use this to add R2 tokens:
 # modal secret create cloudflare-r2 \
@@ -20,8 +25,8 @@ import modal
 #   --output output.wav
 
 # R2 cloud bucket mount (read-only, replaces Modal Volume)
-R2_BUCKET_NAME = "resonance-app"
-R2_ACCOUNT_ID = "ea63931e6e8ff54c5be60feacd3026d6"
+R2_BUCKET_NAME = os.environ["R2_BUCKET_NAME"]
+R2_ACCOUNT_ID = os.environ["R2_ACCOUNT_ID"]
 R2_MOUNT_PATH = "/r2"
 r2_bucket = modal.CloudBucketMount(
     R2_BUCKET_NAME,
