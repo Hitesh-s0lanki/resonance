@@ -83,8 +83,8 @@
   --popover:              hsl(0 0% 100%);
   --popover-foreground:   hsl(222 47% 8%);
 
-  /* Electric blue — logo bubbleGradient stop 2 */
-  --primary:              hsl(243 75% 52%);   /* #3B35D4 indigo violet */
+  /* Dark navy — matches sidebar background */
+  --primary:              hsl(222 47% 8%);    /* same as sidebar + foreground */
   --primary-foreground:   hsl(0 0% 100%);
 
   --secondary:            hsl(214 32% 95%);
@@ -106,21 +106,21 @@
 
   /* Chart — full logo spectrum */
   --chart-1:              hsl(226 93% 32%);   /* #061B9F deep navy-blue   */
-  --chart-2:              hsl(243 75% 52%);   /* #3B35D4 indigo violet */
+  --chart-2:              hsl(222 47% 8%);    /* dark navy */
   --chart-3:              hsl(195 93% 48%);   /* #08BCEB cyan             */
   --chart-4:              hsl(268 90% 57%);   /* #8238F5 wave purple      */
   --chart-5:              hsl(284 91% 56%);   /* #BA2DF4 violet           */
   --chart-6:              hsl(287 100% 60%);  /* #DB31FF magenta-violet   */
 
-  /* Sidebar */
-  --sidebar:              hsl(0 0% 98.5%);
-  --sidebar-foreground:   hsl(0 0% 14.5%);
-  --sidebar-primary:      hsl(243 75% 52%);
+  /* Sidebar — dark navy matching landing page bg-foreground */
+  --sidebar:              hsl(222 47% 8%);
+  --sidebar-foreground:   hsl(210 40% 98%);
+  --sidebar-primary:      hsl(210 40% 98%);  /* near-white active items on dark sidebar */
   --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent:       hsl(0 0% 97%);
-  --sidebar-accent-foreground: hsl(222 47% 8%);
-  --sidebar-border:       hsl(0 0% 92%);
-  --sidebar-ring:         hsl(268 90% 57%);
+  --sidebar-accent:       hsl(222 47% 13%);
+  --sidebar-accent-foreground: hsl(210 40% 98%);
+  --sidebar-border:       hsl(222 47% 16%);
+  --sidebar-ring:         hsl(268 90% 65%);
 
   /* Brand gradient — mirrors logo bubbleGradient direction */
   --brand-gradient: linear-gradient(91deg, #1057FF 0%, #8238F5 50%, #BA2DF4 100%);
@@ -169,14 +169,14 @@
   --chart-5:              hsl(287 100% 68%);  /* magenta       */
   --chart-6:              hsl(226 93% 45%);   /* deep blue     */
 
-  /* Sidebar */
-  --sidebar:              hsl(220 40% 8%);
+  /* Sidebar — same dark navy, slightly deeper in dark mode */
+  --sidebar:              hsl(222 47% 5%);
   --sidebar-foreground:   hsl(210 40% 98%);
   --sidebar-primary:      hsl(226 100% 62%);
   --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent:       hsl(217 33% 14%);
+  --sidebar-accent:       hsl(222 47% 10%);
   --sidebar-accent-foreground: hsl(210 40% 98%);
-  --sidebar-border:       hsl(217 33% 17%);
+  --sidebar-border:       hsl(217 33% 15%);
   --sidebar-ring:         hsl(268 90% 65%);
 }
 
