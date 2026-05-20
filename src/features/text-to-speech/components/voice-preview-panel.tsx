@@ -31,6 +31,7 @@ export function VoicePreviewPanel({
   text: string;
 }) {
   const [isDownloading, setIsDownloading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const selectedVoiceName = voice?.name ?? null;
   const selectedVoiceSeed = voice?.id ?? null;
 
@@ -46,6 +47,7 @@ export function VoicePreviewPanel({
   } = useWaveSurfer({
     url: audioUrl,
     autoplay: true,
+    onError: () => setLoadError(true),
   });
 
   const handleDownload = () => {
@@ -82,8 +84,14 @@ export function VoicePreviewPanel({
               variant="outline"
               className="gap-2 bg-background/90 px-3 py-1.5 text-sm text-muted-foreground shadow-sm"
             >
-              <Spinner className="size-4" />
-              <span>Loading audio...</span>
+              {loadError ? (
+                <span>Failed to load audio</span>
+              ) : (
+                <>
+                  <Spinner className="size-4" />
+                  <span>Loading audio...</span>
+                </>
+              )}
             </Badge>
           </div>
         )}

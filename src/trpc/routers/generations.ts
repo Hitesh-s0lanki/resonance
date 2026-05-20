@@ -150,13 +150,6 @@ export const generationsRouter = createTRPCRouter({
         });
       }
 
-      if (!generationId || !r2ObjectKey) {
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to store generated audio",
-        });
-      }
-
-      return { id: generationId };
+      return { id: generationId! };
     }),
 });

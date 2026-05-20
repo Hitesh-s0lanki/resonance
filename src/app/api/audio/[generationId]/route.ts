@@ -16,6 +16,7 @@ export async function GET(
 
   const generation = await prisma.generation.findUnique({
     where: { id: generationId, orgId },
+    select: { r2ObjectKey: true },
   });
 
   if (!generation) {
