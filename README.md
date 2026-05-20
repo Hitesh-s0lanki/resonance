@@ -1,8 +1,21 @@
 # Resonance
 
+<p align="center">
+  <img src="images/home.png" alt="Resonance landing page" width="100%" />
+</p>
+
 > AI-powered text-to-speech and voice cloning platform built with Next.js, Chatterbox TTS, and Polar billing.
 
 Resonance lets organisations convert text to lifelike speech using custom or built-in voices. Users can upload or record voice samples to clone their own voice, generate audio with fine-grained controls, browse and manage a voice library, and track usage costs — all behind a pay-as-you-go subscription.
+
+<p align="center">
+  <img src="images/dashboard.png" alt="Dashboard" width="49%" />
+  <img src="images/text-to-speech.png" alt="Text-to-Speech studio" width="49%" />
+</p>
+
+<p align="center">
+  <img src="images/text-to-speech-sample.png" alt="Generated audio player" width="100%" />
+</p>
 
 ---
 
