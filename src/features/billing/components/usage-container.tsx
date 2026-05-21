@@ -16,18 +16,53 @@ function formatCurrency(cents: number): string {
   }).format(cents / 100);
 }
 
-function UpgradeCard() {
+function FreeTierBar({ used, limit, label }: { used: number; limit: number; label: string }) {
+  const pct = Math.min((used / limit) * 100, 100);
+  const exhausted = used >= limit;
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex justify-between items-center">
+        <span className="text-xs text-sidebar-foreground/70">{label}</span>
+        <span className={`text-xs font-medium ${exhausted ? "text-red-400" : "text-sidebar-foreground/70"}`}>
+          {used}/{limit}
+        </span>
+      </div>
+      <div className="h-1.5 rounded-full bg-sidebar-border overflow-hidden">
+        <div
+          className={`h-full rounded-full transition-all ${exhausted ? "bg-red-400" : "bg-gradient-to-r from-[#1057FF] to-[#8238F5]"}`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function UpgradeCard({
+  freeGenerationsUsed,
+  freeGenerationsLimit,
+  freeVoicesUsed,
+  freeVoicesLimit,
+}: {
+  freeGenerationsUsed: number;
+  freeGenerationsLimit: number;
+  freeVoicesUsed: number;
+  freeVoicesLimit: number;
+}) {
   const { checkout, isPending: isCheckoutPending } = useCheckout();
 
   return (
     <div className="flex flex-col gap-3">
       <div>
         <p className="text-sm font-semibold tracking-tight text-sidebar-foreground">
-          Pay as you go
+          Free plan
         </p>
-        <p className="text-xs text-sidebar-foreground/60 mt-1">
-          Generate speech starting at $0.30 per 1,000 characters
+        <p className="text-xs text-sidebar-foreground/60 mt-0.5">
+          Upgrade for unlimited generations
         </p>
+      </div>
+      <div className="flex flex-col gap-2">
+        <FreeTierBar used={freeGenerationsUsed} limit={freeGenerationsLimit} label="Voice generations" />
+        <FreeTierBar used={freeVoicesUsed} limit={freeVoicesLimit} label="Custom voices" />
       </div>
       <Button
         className="w-full text-xs text-white border-0 hover:opacity-90 transition-opacity"
@@ -113,7 +148,12 @@ export function UsageContainer() {
       {data?.hasActiveSubscription ? (
         <UsageCard estimatedCostCents={data.estimatedCostCents} />
       ) : (
-        <UpgradeCard />
+        <UpgradeCard
+          freeGenerationsUsed={data?.freeGenerationsUsed ?? 0}
+          freeGenerationsLimit={data?.freeGenerationsLimit ?? 2}
+          freeVoicesUsed={data?.freeVoicesUsed ?? 0}
+          freeVoicesLimit={data?.freeVoicesLimit ?? 1}
+        />
       )}
     </div>
   );

@@ -258,6 +258,25 @@
   50%       { transform: translateY(-8px); }
 }
 
+/* ─────────────────────────────────────────
+   Clerk popover — ensure readable text
+───────────────────────────────────────── */
+.cl-organizationPreviewMainIdentifier,
+.cl-organizationPreviewSecondaryIdentifier,
+.cl-userPreviewMainIdentifier,
+.cl-userPreviewSecondaryIdentifier,
+.cl-organizationListItemButtonText,
+.cl-organizationSwitcherPopoverActionButtonText,
+.cl-menuItem__manageOrganization,
+.cl-menuItem__createOrganization {
+  color: hsl(222 47% 8%) !important;
+}
+
+.cl-organizationPreviewSecondaryIdentifier,
+.cl-userPreviewSecondaryIdentifier {
+  color: hsl(215 16% 47%) !important;
+}
+
 @keyframes glow-pulse {
   0%, 100% { opacity: 0.4; }
   50%       { opacity: 0.8; }

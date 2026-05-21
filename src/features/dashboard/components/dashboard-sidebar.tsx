@@ -163,18 +163,45 @@ export function DashboardSidebar() {
                   <Skeleton className="h-8.5 w-full group-data-[collapsible=icon]:size-8 rounded-md border border-sidebar-border bg-sidebar-accent" />
                 }
                 appearance={{
+                  variables: {
+                    colorForeground: "#000000",
+                    colorMutedForeground: "#4b5563",
+                    colorBackground: "#ffffff",
+                  },
                   elements: {
                     rootBox:
                       "w-full! group-data-[collapsible=icon]:w-auto! group-data-[collapsible=icon]:flex! group-data-[collapsible=icon]:justify-center!",
+
                     organizationSwitcherTrigger:
                       "w-full! justify-between! bg-sidebar-accent! border! border-sidebar-border! rounded-md! pl-1! pr-2! py-1! gap-3! group-data-[collapsible=icon]:w-auto! group-data-[collapsible=icon]:p-1! shadow-none! hover:bg-sidebar-accent/80!",
+
                     organizationPreview: "gap-2!",
                     organizationPreviewAvatarBox: "size-6! rounded-sm!",
+
+                    /**
+                     * Keep this ONLY for the sidebar trigger.
+                     * Do not force sidebar foreground globally unless you override popover below.
+                     */
                     organizationPreviewTextContainer:
-                      "text-xs! tracking-tight! font-medium! text-sidebar-foreground! group-data-[collapsible=icon]:hidden!",
-                    organizationPreviewMainIdentifier: "text-[13px]!",
+                      "text-xs! tracking-tight! font-medium! group-data-[collapsible=icon]:hidden!",
+
+                    organizationPreviewMainIdentifier:
+                      "text-[13px]! text-sidebar-foreground!",
+
                     organizationSwitcherTriggerIcon:
                       "size-4! text-sidebar-foreground/60! group-data-[collapsible=icon]:hidden!",
+
+                    /**
+                     * Important part: force every organization preview inside popover to black.
+                     */
+                    organizationSwitcherPopoverCard:
+                      "bg-white! text-black! border! border-gray-200! shadow-lg! [&_.cl-organizationPreviewMainIdentifier]:text-black! [&_.cl-organizationPreviewSecondaryIdentifier]:text-gray-600! [&_.cl-organizationPreviewTextContainer]:text-black!",
+
+                    organizationSwitcherPopoverActionButton:
+                      "text-black! hover:bg-gray-100!",
+                    organizationSwitcherPopoverActionButtonText: "text-black!",
+                    organizationSwitcherPopoverActionButtonIcon: "text-black!",
+                    organizationSwitcherPopoverFooter: "bg-white! text-black!",
                   },
                 }}
               />

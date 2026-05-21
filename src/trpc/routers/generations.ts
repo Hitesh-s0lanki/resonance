@@ -55,20 +55,17 @@ export const generationsRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      try {
-        const customerState = await polar.customers.getStateExternal({
-          externalId: ctx.orgId,
-        });
-        const hasActiveSubscription =
-          (customerState.activeSubscriptions ?? []).length > 0;
-        if (!hasActiveSubscription) {
-          throw new TRPCError({
-            code: "FORBIDDEN",
-            message: "SUBSCRIPTION_REQUIRED",
-          });
-        }
-      } catch (err) {
-        if (err instanceof TRPCError) throw err;
+      const FREE_GENERATIONS_LIMIT = 2;
+
+      const [generationCount, hasActiveSubscription] = await Promise.all([
+        prisma.generation.count({ where: { orgId: ctx.orgId } }),
+        polar.customers
+          .getStateExternal({ externalId: ctx.orgId })
+          .then((s) => (s.activeSubscriptions ?? []).length > 0)
+          .catch(() => false),
+      ]);
+
+      if (!hasActiveSubscription && generationCount >= FREE_GENERATIONS_LIMIT) {
         throw new TRPCError({
           code: "FORBIDDEN",
           message: "SUBSCRIPTION_REQUIRED",

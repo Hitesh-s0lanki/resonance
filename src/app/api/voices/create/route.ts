@@ -24,16 +24,17 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  try {
-    const customerState = await polar.customers.getStateExternal({
-      externalId: orgId,
-    });
-    const hasActiveSubscription =
-      (customerState.activeSubscriptions ?? []).length > 0;
-    if (!hasActiveSubscription) {
-      return Response.json({ error: "SUBSCRIPTION_REQUIRED" }, { status: 403 });
-    }
-  } catch {
+  const FREE_VOICES_LIMIT = 1;
+
+  const [customVoiceCount, hasActiveSubscription] = await Promise.all([
+    prisma.voice.count({ where: { orgId, variant: "CUSTOM" } }),
+    polar.customers
+      .getStateExternal({ externalId: orgId })
+      .then((s) => (s.activeSubscriptions ?? []).length > 0)
+      .catch(() => false),
+  ]);
+
+  if (!hasActiveSubscription && customVoiceCount >= FREE_VOICES_LIMIT) {
     return Response.json({ error: "SUBSCRIPTION_REQUIRED" }, { status: 403 });
   }
 
