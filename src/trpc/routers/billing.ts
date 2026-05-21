@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { polar } from "@/lib/polar";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/db";
+import { FREE_GENERATIONS_LIMIT, FREE_VOICES_LIMIT } from "@/lib/free-tier";
 import { createTRPCRouter, orgProcedure } from "../init";
 
 export const billingRouter = createTRPCRouter({
@@ -38,17 +39,9 @@ export const billingRouter = createTRPCRouter({
   }),
 
   getStatus: orgProcedure.query(async ({ ctx }) => {
-    const FREE_GENERATIONS_LIMIT = 2;
-    const FREE_VOICES_LIMIT = 1;
-
-    const [customerState, freeGenerationsUsed, freeVoicesUsed] =
-      await Promise.all([
-        polar.customers
-          .getStateExternal({ externalId: ctx.orgId })
-          .catch(() => null),
-        prisma.generation.count({ where: { orgId: ctx.orgId } }),
-        prisma.voice.count({ where: { orgId: ctx.orgId, variant: "CUSTOM" } }),
-      ]);
+    const customerState = await polar.customers
+      .getStateExternal({ externalId: ctx.orgId })
+      .catch(() => null);
 
     const hasActiveSubscription =
       (customerState?.activeSubscriptions ?? []).length > 0;
@@ -60,10 +53,27 @@ export const billingRouter = createTRPCRouter({
       }
     }
 
+    if (hasActiveSubscription) {
+      return {
+        hasActiveSubscription: true,
+        customerId: customerState?.id ?? null,
+        estimatedCostCents,
+        freeGenerationsUsed: FREE_GENERATIONS_LIMIT,
+        freeGenerationsLimit: FREE_GENERATIONS_LIMIT,
+        freeVoicesUsed: FREE_VOICES_LIMIT,
+        freeVoicesLimit: FREE_VOICES_LIMIT,
+      };
+    }
+
+    const [freeGenerationsUsed, freeVoicesUsed] = await Promise.all([
+      prisma.generation.count({ where: { orgId: ctx.orgId } }),
+      prisma.voice.count({ where: { orgId: ctx.orgId, variant: "CUSTOM" } }),
+    ]);
+
     return {
-      hasActiveSubscription,
+      hasActiveSubscription: false,
       customerId: customerState?.id ?? null,
-      estimatedCostCents,
+      estimatedCostCents: 0,
       freeGenerationsUsed: Math.min(freeGenerationsUsed, FREE_GENERATIONS_LIMIT),
       freeGenerationsLimit: FREE_GENERATIONS_LIMIT,
       freeVoicesUsed: Math.min(freeVoicesUsed, FREE_VOICES_LIMIT),

@@ -6,6 +6,7 @@ import { chatterbox } from "@/lib/chatterbox-client";
 import { prisma } from "@/lib/db";
 import { uploadAudio } from "@/lib/r2";
 import { TEXT_MAX_LENGTH } from "@/features/text-to-speech/data/constants";
+import { FREE_GENERATIONS_LIMIT } from "@/lib/free-tier";
 import { createTRPCRouter, orgProcedure } from "../init";
 
 export const generationsRouter = createTRPCRouter({
@@ -55,14 +56,12 @@ export const generationsRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      const FREE_GENERATIONS_LIMIT = 2;
-
       const [generationCount, hasActiveSubscription] = await Promise.all([
         prisma.generation.count({ where: { orgId: ctx.orgId } }),
         polar.customers
           .getStateExternal({ externalId: ctx.orgId })
           .then((s) => (s.activeSubscriptions ?? []).length > 0)
-          .catch(() => false),
+          .catch(() => true),
       ]);
 
       if (!hasActiveSubscription && generationCount >= FREE_GENERATIONS_LIMIT) {

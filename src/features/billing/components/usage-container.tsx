@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useCheckout } from "@/features/billing/hooks/use-checkout";
+import { FREE_GENERATIONS_LIMIT, FREE_VOICES_LIMIT } from "@/lib/free-tier";
 import { useTRPC } from "@/trpc/client";
 
 function formatCurrency(cents: number): string {
@@ -17,7 +18,7 @@ function formatCurrency(cents: number): string {
 }
 
 function FreeTierBar({ used, limit, label }: { used: number; limit: number; label: string }) {
-  const pct = Math.min((used / limit) * 100, 100);
+  const pct = limit === 0 ? 100 : Math.min((used / limit) * 100, 100);
   const exhausted = used >= limit;
   return (
     <div className="flex flex-col gap-1">
@@ -150,9 +151,9 @@ export function UsageContainer() {
       ) : (
         <UpgradeCard
           freeGenerationsUsed={data?.freeGenerationsUsed ?? 0}
-          freeGenerationsLimit={data?.freeGenerationsLimit ?? 2}
+          freeGenerationsLimit={data?.freeGenerationsLimit ?? FREE_GENERATIONS_LIMIT}
           freeVoicesUsed={data?.freeVoicesUsed ?? 0}
-          freeVoicesLimit={data?.freeVoicesLimit ?? 1}
+          freeVoicesLimit={data?.freeVoicesLimit ?? FREE_VOICES_LIMIT}
         />
       )}
     </div>

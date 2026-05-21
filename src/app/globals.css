@@ -260,20 +260,22 @@
 
 /* ─────────────────────────────────────────
    Clerk popover — ensure readable text
+   Scoped to the popover card so the dark
+   sidebar trigger keeps its theme colour.
 ───────────────────────────────────────── */
-.cl-organizationPreviewMainIdentifier,
-.cl-organizationPreviewSecondaryIdentifier,
-.cl-userPreviewMainIdentifier,
-.cl-userPreviewSecondaryIdentifier,
-.cl-organizationListItemButtonText,
-.cl-organizationSwitcherPopoverActionButtonText,
-.cl-menuItem__manageOrganization,
-.cl-menuItem__createOrganization {
+.cl-organizationSwitcherPopoverCard .cl-organizationPreviewMainIdentifier,
+.cl-organizationSwitcherPopoverCard .cl-organizationPreviewSecondaryIdentifier,
+.cl-organizationSwitcherPopoverCard .cl-userPreviewMainIdentifier,
+.cl-organizationSwitcherPopoverCard .cl-userPreviewSecondaryIdentifier,
+.cl-organizationSwitcherPopoverCard .cl-organizationListItemButtonText,
+.cl-organizationSwitcherPopoverCard .cl-organizationSwitcherPopoverActionButtonText,
+.cl-organizationSwitcherPopoverCard .cl-menuItem__manageOrganization,
+.cl-organizationSwitcherPopoverCard .cl-menuItem__createOrganization {
   color: hsl(222 47% 8%) !important;
 }
 
-.cl-organizationPreviewSecondaryIdentifier,
-.cl-userPreviewSecondaryIdentifier {
+.cl-organizationSwitcherPopoverCard .cl-organizationPreviewSecondaryIdentifier,
+.cl-organizationSwitcherPopoverCard .cl-userPreviewSecondaryIdentifier {
   color: hsl(215 16% 47%) !important;
 }
 
