@@ -1,6 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { polar } from "@/lib/polar";
 import { env } from "@/lib/env";
+import { prisma } from "@/lib/db";
+import { FREE_GENERATIONS_LIMIT, FREE_VOICES_LIMIT } from "@/lib/free-tier";
 import { createTRPCRouter, orgProcedure } from "../init";
 
 export const billingRouter = createTRPCRouter({
@@ -37,32 +39,45 @@ export const billingRouter = createTRPCRouter({
   }),
 
   getStatus: orgProcedure.query(async ({ ctx }) => {
-    try {
-      const customerState = await polar.customers.getStateExternal({
-        externalId: ctx.orgId,
-      });
+    const customerState = await polar.customers
+      .getStateExternal({ externalId: ctx.orgId })
+      .catch(() => null);
 
-      const hasActiveSubscription =
-        (customerState.activeSubscriptions ?? []).length > 0;
+    const hasActiveSubscription =
+      (customerState?.activeSubscriptions ?? []).length > 0;
 
-      let estimatedCostCents = 0;
-      for (const sub of customerState.activeSubscriptions ?? []) {
-        for (const meter of sub.meters ?? []) {
-          estimatedCostCents += meter.amount ?? 0;
-        }
+    let estimatedCostCents = 0;
+    for (const sub of customerState?.activeSubscriptions ?? []) {
+      for (const meter of sub.meters ?? []) {
+        estimatedCostCents += meter.amount ?? 0;
       }
+    }
 
+    if (hasActiveSubscription) {
       return {
-        hasActiveSubscription,
-        customerId: customerState.id,
+        hasActiveSubscription: true,
+        customerId: customerState?.id ?? null,
         estimatedCostCents,
-      };
-    } catch {
-      return {
-        hasActiveSubscription: false,
-        customerId: null,
-        estimatedCostCents: 0,
+        freeGenerationsUsed: FREE_GENERATIONS_LIMIT,
+        freeGenerationsLimit: FREE_GENERATIONS_LIMIT,
+        freeVoicesUsed: FREE_VOICES_LIMIT,
+        freeVoicesLimit: FREE_VOICES_LIMIT,
       };
     }
+
+    const [freeGenerationsUsed, freeVoicesUsed] = await Promise.all([
+      prisma.generation.count({ where: { orgId: ctx.orgId } }),
+      prisma.voice.count({ where: { orgId: ctx.orgId, variant: "CUSTOM" } }),
+    ]);
+
+    return {
+      hasActiveSubscription: false,
+      customerId: customerState?.id ?? null,
+      estimatedCostCents: 0,
+      freeGenerationsUsed: Math.min(freeGenerationsUsed, FREE_GENERATIONS_LIMIT),
+      freeGenerationsLimit: FREE_GENERATIONS_LIMIT,
+      freeVoicesUsed: Math.min(freeVoicesUsed, FREE_VOICES_LIMIT),
+      freeVoicesLimit: FREE_VOICES_LIMIT,
+    };
   }),
 });

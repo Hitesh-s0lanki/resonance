@@ -4,6 +4,7 @@ import { z } from "zod";
 import { polar } from "@/lib/polar";
 import { prisma } from "@/lib/db";
 import { uploadAudio } from "@/lib/r2";
+import { FREE_VOICES_LIMIT } from "@/lib/free-tier";
 import { VOICE_CATEGORIES } from "@/features/voices/data/voice-categories";
 import type { VoiceCategory } from "@/generated/prisma/client";
 
@@ -24,16 +25,15 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  try {
-    const customerState = await polar.customers.getStateExternal({
-      externalId: orgId,
-    });
-    const hasActiveSubscription =
-      (customerState.activeSubscriptions ?? []).length > 0;
-    if (!hasActiveSubscription) {
-      return Response.json({ error: "SUBSCRIPTION_REQUIRED" }, { status: 403 });
-    }
-  } catch {
+  const [customVoiceCount, hasActiveSubscription] = await Promise.all([
+    prisma.voice.count({ where: { orgId, variant: "CUSTOM" } }),
+    polar.customers
+      .getStateExternal({ externalId: orgId })
+      .then((s) => (s.activeSubscriptions ?? []).length > 0)
+      .catch(() => true),
+  ]);
+
+  if (!hasActiveSubscription && customVoiceCount >= FREE_VOICES_LIMIT) {
     return Response.json({ error: "SUBSCRIPTION_REQUIRED" }, { status: 403 });
   }
 
